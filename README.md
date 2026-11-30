@@ -7,6 +7,8 @@ Static site for moxand.com (no build step). Hosted on Cloudflare Pages.
 - Build command: none
 - Output directory: / (root)
 
+`wrangler.jsonc` is only there so the companion Workers build can run `npx wrangler preview`. The live site and `/api/quote` are the Pages project.
+
 Quote forms (`form.quote`) still email [FormSubmit](https://formsubmit.co) at `info@moxand.com`. That request decides the success and error message the visitor sees. The same submission is also sent to the Pages Function at `/api/quote`, which creates a Zoho CRM lead and posts an alert to Owner Cockpit. If `/api/quote` is down, or its secrets are missing, the visitor still gets the FormSubmit result.
 
 `quote-form.js` is the submit script. It is copied into each quote page, so the email still sends if that file is not requested. `node --test` checks the copies match.
