@@ -358,7 +358,7 @@ label{margin-bottom:4px;font-size:12px}
 </section>
 <section class="mist">
   <div class="wrap">
-    <form class="quote form-card" novalidate>
+    <form class="quote form-card" data-subject="New guard quote - MOXAND" novalidate>
       <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="row2">
         <div class="field"><label for="name">Name <span class="req">*</span></label><input type="text" id="name" name="name" autocomplete="name" required></div>
@@ -382,21 +382,69 @@ label{margin-bottom:4px;font-size:12px}
   </div>
 </section>
 <script>
-(function(){
-  var f=document.querySelector('form.quote');
-  f.addEventListener('submit',function(e){
+(function () {
+  var f = document.querySelector("form.quote");
+  if (!f) return;
+  f.addEventListener("submit", function (e) {
     e.preventDefault();
-    var ok=document.getElementById('form-ok'), err=document.getElementById('form-err'), b=f.querySelector('button[type=submit]'), t=b.textContent;
-    ok.classList.remove('show'); err.classList.remove('show');
-    if(!f.checkValidity()){f.reportValidity();return;}
-    var data={}; new FormData(f).forEach(function(v,k){ if(v==='')return; data[k]=data[k]?data[k]+', '+v:v; });
-    data._subject='New guard quote - MOXAND'; data._template='table';
-    b.disabled=true; b.textContent='Sending...';
-    fetch('https://formsubmit.co/ajax/info@moxand.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)})
-      .then(function(r){if(!r.ok)throw 0;return r.json();})
-      .then(function(){f.reset();ok.classList.add('show');if(window.gtag)gtag('event','generate_lead',{form:'New guard quote - MOXAND'});})
-      .catch(function(){err.classList.add('show');})
-      .finally(function(){b.disabled=false;b.textContent=t;});
+    var ok = f.querySelector(".form-msg:not(.error)");
+    var err = f.querySelector(".form-msg.error");
+    var b = f.querySelector("button[type=submit]");
+    var t = b ? b.textContent : "";
+    if (ok) ok.classList.remove("show");
+    if (err) err.classList.remove("show");
+    if (!f.checkValidity()) {
+      f.reportValidity();
+      return;
+    }
+    var data = {};
+    new FormData(f).forEach(function (v, k) {
+      if (v === "") return;
+      data[k] = data[k] ? data[k] + ", " + v : v;
+    });
+    var subject = f.getAttribute("data-subject") || "New quote - MOXAND";
+    data._subject = subject;
+    data._template = "table";
+    var lead = {};
+    Object.keys(data).forEach(function (k) {
+      lead[k] = data[k];
+    });
+    try {
+      lead.page = location.pathname;
+    } catch (ignore) {}
+    if (b) {
+      b.disabled = true;
+      b.textContent = "Sending...";
+    }
+    // CRM and the dashboard are extra. FormSubmit still decides the message the visitor sees.
+    fetch("/api/quote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(lead),
+      keepalive: true,
+    }).catch(function () {});
+    fetch("https://formsubmit.co/ajax/info@moxand.com", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(data),
+    })
+      .then(function (r) {
+        if (!r.ok) throw 0;
+        return r.json();
+      })
+      .then(function () {
+        f.reset();
+        if (ok) ok.classList.add("show");
+        if (window.gtag) gtag("event", "generate_lead", { form: subject });
+      })
+      .catch(function () {
+        if (err) err.classList.add("show");
+      })
+      .finally(function () {
+        if (!b) return;
+        b.disabled = false;
+        b.textContent = t;
+      });
   });
 })();
 </script>
